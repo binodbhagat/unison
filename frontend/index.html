@@ -1,0 +1,1482 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Unison — Every channel, one voice</title>
+  <link rel="icon" type="image/svg+xml" href="/static/assets/unison-logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #FAF9F6;
+      --surface: #FFFFFF;
+      --surface-alt: #F3F2ED;
+      --surface-hover: #F7F6F2;
+      --ink: #14181F;
+      --ink-secondary: #344054;
+      --muted: #667085;
+      --border: #E6E4DD;
+      --border-strong: #D6D3C9;
+      --primary: #3B4FE4;
+      --primary-hover: #2F40C9;
+      --primary-soft: #EEF0FD;
+      --primary-ink: #2737B5;
+      --live: #168A5C;
+      --live-soft: #E8F6EF;
+      --warn: #B45309;
+      --warn-soft: #FEF3C7;
+      --danger: #DC2626;
+      --danger-soft: #FEE2E2;
+      --note-bg: #FEF9E7;
+      --note-border: #F2CE5B;
+      --note-ink: #6B4E00;
+      --inbound-bg: #F3F2ED;
+      --outbound-bg: #3B4FE4;
+      --outbound-ink: #FFFFFF;
+      --shadow-sm: 0 1px 2px rgba(20, 24, 31, 0.05);
+      --shadow-md: 0 6px 20px rgba(20, 24, 31, 0.08);
+      --shadow-lg: 0 20px 50px rgba(20, 24, 31, 0.14);
+      --font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+      --font-body: "Inter", system-ui, -apple-system, sans-serif;
+      --rail-w: 64px;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0E1117;
+      --surface: #151922;
+      --surface-alt: #1C212C;
+      --surface-hover: #191E28;
+      --ink: #F2F4F8;
+      --ink-secondary: #D0D5DD;
+      --muted: #98A2B3;
+      --border: #262C38;
+      --border-strong: #343C4C;
+      --primary: #5B6EF5;
+      --primary-hover: #4A5DE8;
+      --primary-soft: rgba(91, 110, 245, 0.16);
+      --primary-ink: #A5B4FC;
+      --live: #22C55E;
+      --live-soft: rgba(34, 197, 94, 0.14);
+      --warn: #F59E0B;
+      --warn-soft: rgba(245, 158, 11, 0.14);
+      --danger: #EF4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --note-bg: #2C2410;
+      --note-border: #8A6A16;
+      --note-ink: #FDE68A;
+      --inbound-bg: #1F2532;
+      --outbound-bg: #4F63F0;
+      --outbound-ink: #FFFFFF;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--ink);
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea { font: inherit; color: var(--ink); }
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); font-size: 12px; }
+
+    /* Left Navigation Rail */
+    .rail {
+      width: var(--rail-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 0;
+      gap: 8px;
+      flex-shrink: 0;
+      z-index: 10;
+    }
+    .rail-brand {
+      width: 38px;
+      height: 38px;
+      margin-bottom: 10px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .rail-brand img { width: 38px; height: 38px; display: block; border-radius: 11px; }
+    .rail-btn {
+      position: relative;
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 140ms ease, color 140ms ease;
+    }
+    .rail-btn:hover { background: var(--surface-alt); color: var(--ink); }
+    .rail-btn.active { background: var(--primary-soft); color: var(--primary); }
+    .rail-btn svg { width: 20px; height: 20px; stroke-width: 1.85; }
+    .rail-badge {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+    .rail-spacer { flex: 1; }
+    .rail-live-dot {
+      width: 9px; height: 9px; border-radius: 999px;
+      background: var(--danger);
+      margin-bottom: 4px;
+      transition: background 200ms ease;
+    }
+    .rail-live-dot.live { background: var(--live); box-shadow: 0 0 0 3px var(--live-soft); }
+    .rail-avatar {
+      width: 34px; height: 34px; border-radius: 999px;
+      background: var(--primary-soft); color: var(--primary-ink);
+      font-family: var(--font-display); font-weight: 700; font-size: 12px;
+      display: grid; place-items: center; border: 1px solid var(--border);
+    }
+
+    /* Main Workspace Container */
+    .workspace { flex: 1; display: flex; min-width: 0; min-height: 0; }
+
+    /* Inbox View (3 columns) */
+    .inbox-view {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 310px 1fr 290px;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+    }
+    .col:last-child { border-right: none; }
+    .col-header {
+      height: 60px;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .col-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.01em;
+    }
+
+    /* Inputs & Buttons */
+    .input, select.input, textarea.input {
+      background: var(--surface-alt);
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 140ms ease, background 140ms ease, box-shadow 140ms ease;
+    }
+    .input:focus {
+      background: var(--surface);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--primary);
+      color: #fff;
+      transition: background 140ms ease, transform 80ms ease;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn:active { transform: translateY(1px); }
+    .btn.secondary {
+      background: var(--surface);
+      color: var(--ink-secondary);
+      border-color: var(--border);
+    }
+    .btn.secondary:hover { background: var(--surface-alt); }
+    .btn.ghost { background: transparent; color: var(--muted); padding: 6px 8px; }
+    .btn.ghost:hover { background: var(--surface-alt); color: var(--ink); }
+    .btn.danger { background: var(--danger-soft); color: var(--danger); }
+    .btn.danger:hover { filter: brightness(0.95); }
+    .btn.sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+
+    /* Conversation List */
+    .list-tools {
+      padding: 10px 12px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .search-wrap { position: relative; }
+    .search-wrap input { width: 100%; padding-left: 32px; padding-right: 44px; }
+    .search-icon {
+      position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+      color: var(--muted); width: 15px; height: 15px; pointer-events: none;
+    }
+    .kbd {
+      position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+      font-size: 10px; font-weight: 600; color: var(--muted);
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 1px 5px; border-radius: 5px;
+    }
+    .seg-pills { display: flex; gap: 4px; }
+    .seg-pill {
+      flex: 1; padding: 4px 6px; border: none; border-radius: 7px;
+      background: transparent; color: var(--muted); font-size: 12px; font-weight: 500; cursor: pointer;
+    }
+    .seg-pill:hover { color: var(--ink); background: var(--surface-alt); }
+    .seg-pill.active { background: var(--surface-alt); color: var(--ink); font-weight: 600; }
+    .ch-strip { display: flex; gap: 4px; flex-wrap: wrap; padding-bottom: 2px; }
+    .ch-ico { display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; flex-shrink: 0; }
+    .ch-ico svg { width: 14px; height: 14px; display: block; }
+    .ch-chip {
+      border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+      border-radius: 999px; padding: 3px 8px; font-size: 11px; font-weight: 500;
+      display: inline-flex; align-items: center; gap: 4px; cursor: pointer; white-space: nowrap;
+    }
+    .ch-chip svg { width: 12px; height: 12px; }
+    .ch-chip.active { background: var(--primary-soft); border-color: var(--primary); color: var(--primary-ink); font-weight: 600; }
+
+    .conv-list { flex: 1; overflow-y: auto; padding: 6px; display: flex; flex-direction: column; gap: 2px; }
+    .conv-item {
+      width: 100%; border: none; background: transparent; text-align: left;
+      padding: 10px; border-radius: 12px; cursor: pointer;
+      display: flex; gap: 10px; align-items: flex-start;
+      transition: background 120ms ease;
+    }
+    .conv-item:hover { background: var(--surface-hover); }
+    .conv-item.active { background: var(--primary-soft); }
+    .avatar-wrap { position: relative; flex-shrink: 0; }
+    .avatar {
+      width: 38px; height: 38px; border-radius: 999px;
+      display: grid; place-items: center;
+      font-family: var(--font-display); font-weight: 700; font-size: 13px;
+    }
+    .ch-dot {
+      position: absolute; right: -2px; bottom: -2px;
+      width: 17px; height: 17px; border-radius: 999px;
+      background: var(--surface); border: 1.5px solid var(--surface);
+      display: grid; place-items: center; box-shadow: var(--shadow-sm);
+    }
+    .ch-dot svg { width: 11px; height: 11px; }
+    .conv-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .conv-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .conv-name { font-weight: 600; font-size: 13.5px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .conv-time { font-size: 11px; color: var(--muted); flex-shrink: 0; }
+    .conv-prev { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .conv-snippet { font-size: 12.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .unread-dot {
+      min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+      background: var(--primary); color: #fff; font-size: 10px; font-weight: 700;
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+
+    /* Thread Column */
+    .thread-col { background: var(--bg); }
+    .thread-col .col-header { background: var(--surface); }
+    .thread-head-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .thread-head-meta { display: flex; flex-direction: column; min-width: 0; }
+    .thread-head-meta strong { font-family: var(--font-display); font-size: 15px; line-height: 1.2; }
+    .thread-head-meta span { font-size: 12px; color: var(--muted); display: inline-flex; align-items: center; gap: 4px; }
+    .thread-actions { display: flex; align-items: center; gap: 6px; }
+    .thread-actions select { padding: 5px 8px; font-size: 12px; border-radius: 8px; background: var(--surface-alt); border: 1px solid var(--border); }
+
+    .banner {
+      padding: 7px 16px; font-size: 12px; font-weight: 500;
+      display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--border);
+    }
+    .banner.presence { background: var(--primary-soft); color: var(--primary-ink); }
+    .banner.window { background: var(--warn-soft); color: var(--warn); }
+
+    .messages {
+      flex: 1; overflow-y: auto; padding: 20px 22px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .empty-state {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; gap: 12px; padding: 32px; color: var(--muted);
+    }
+    .empty-state img { width: 48px; height: 48px; opacity: 0.9; }
+    .empty-state h3 { margin: 0; font-family: var(--font-display); font-size: 18px; color: var(--ink); }
+    .empty-state p { margin: 0; max-width: 300px; font-size: 13.5px; line-height: 1.5; }
+
+    .msg-row { display: flex; flex-direction: column; max-width: 72%; }
+    .msg-row.inbound { align-self: flex-start; align-items: flex-start; }
+    .msg-row.outbound { align-self: flex-end; align-items: flex-end; }
+    .msg-row.note { align-self: flex-end; align-items: flex-end; }
+    .msg-row.call_event { align-self: center; align-items: center; max-width: 85%; }
+    .bubble {
+      padding: 10px 14px;
+      border-radius: 16px;
+      font-size: 13.75px;
+      line-height: 1.48;
+      box-shadow: var(--shadow-sm);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .msg-row.inbound .bubble { background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-bottom-left-radius: 5px; }
+    .msg-row.outbound .bubble { background: var(--outbound-bg); color: var(--outbound-ink); border-bottom-right-radius: 5px; }
+    .msg-row.note .bubble {
+      background: var(--note-bg); color: var(--note-ink);
+      border: 1px solid var(--note-border); border-bottom-right-radius: 5px;
+    }
+    .msg-row.call_event .bubble {
+      background: var(--surface); color: var(--ink-secondary);
+      border: 1px dashed var(--border-strong); border-radius: 999px;
+      padding: 6px 14px; font-size: 12.5px; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .msg-meta {
+      margin-top: 3px; font-size: 11px; color: var(--muted);
+      display: flex; align-items: center; gap: 5px; padding: 0 4px;
+    }
+    .status-read { color: var(--primary); font-weight: 700; }
+    .status-failed { color: var(--danger); font-weight: 600; }
+    .att-img { max-width: 240px; max-height: 180px; border-radius: 10px; margin-top: 6px; display: block; border: 1px solid rgba(0,0,0,.08); }
+    .att-link { display: inline-flex; align-items: center; gap: 5px; margin-top: 6px; font-size: 12px; color: inherit; text-decoration: underline; }
+
+    /* Floating Composer */
+    .composer-shell { padding: 12px 18px 16px; position: relative; }
+    .composer-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      transition: border-color 140ms ease, box-shadow 140ms ease;
+    }
+    .composer-card.note-mode { background: var(--note-bg); border-color: var(--note-border); }
+    .composer-card:focus-within { border-color: var(--primary); box-shadow: var(--shadow-md), 0 0 0 3px var(--primary-soft); }
+    .composer-card.note-mode:focus-within { border-color: var(--note-border); box-shadow: var(--shadow-md); }
+    .composer-modes {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 12px 0; gap: 8px;
+    }
+    .mode-tabs { display: flex; gap: 4px; }
+    .mode-tab {
+      border: none; background: transparent; padding: 4px 10px; border-radius: 7px;
+      font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer;
+    }
+    .mode-tab.active { background: var(--surface-alt); color: var(--ink); }
+    .composer-card.note-mode .mode-tab.active { background: rgba(234, 179, 8, 0.22); color: var(--note-ink); }
+    .composer-textarea {
+      width: 100%; border: none; background: transparent; resize: none; outline: none;
+      padding: 10px 14px; min-height: 54px; max-height: 160px; font-size: 13.75px; line-height: 1.45;
+    }
+    .composer-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 10px 10px; gap: 8px;
+    }
+    .composer-tools { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .pending-atts { padding: 4px 14px 0; font-size: 12px; color: var(--primary-ink); display: flex; gap: 6px; flex-wrap: wrap; }
+    .att-chip { background: var(--primary-soft); padding: 2px 8px; border-radius: 6px; }
+    .slash-menu {
+      position: absolute; left: 18px; right: 18px; bottom: calc(100% - 6px);
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      box-shadow: var(--shadow-lg); padding: 6px; max-height: 220px; overflow-y: auto; z-index: 20;
+    }
+    .slash-item {
+      width: 100%; border: none; background: transparent; text-align: left;
+      padding: 8px 10px; border-radius: 8px; cursor: pointer; display: flex; flex-direction: column; gap: 2px;
+    }
+    .slash-item:hover { background: var(--surface-alt); }
+    .slash-item strong { font-size: 12.5px; color: var(--primary-ink); }
+    .slash-item span { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Context Sidebar & Full Page Sections */
+    .context-body { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; display: flex; flex-direction: column; gap: 10px; box-shadow: var(--shadow-sm);
+    }
+    .card-title { font-family: var(--font-display); font-weight: 700; font-size: 13px; color: var(--ink); }
+    .kv { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12.5px; }
+    .kv .k { color: var(--muted); }
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
+      background: var(--surface-alt); color: var(--ink-secondary);
+    }
+    .badge.live { background: var(--live-soft); color: var(--live); }
+    .badge.sandbox { background: var(--warn-soft); color: var(--warn); }
+    .badge.awaiting_approval { background: var(--danger-soft); color: var(--danger); }
+
+    .section-view {
+      flex: 1; overflow-y: auto; padding: 28px 34px; background: var(--bg);
+      display: flex; flex-direction: column; gap: 20px;
+    }
+    .section-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+    .section-head h1 { margin: 0; font-family: var(--font-display); font-size: 24px; letter-spacing: -0.02em; }
+    .section-head p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+    .field { display: flex; flex-direction: column; gap: 5px; font-size: 12px; font-weight: 500; color: var(--ink-secondary); }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+    /* Login Overlay */
+    .login-overlay {
+      position: fixed; inset: 0; background: var(--bg);
+      display: grid; place-items: center; z-index: 50; padding: 20px;
+    }
+    .login-card {
+      width: min(400px, 100%); background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; padding: 32px; box-shadow: var(--shadow-lg);
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .login-brand { display: flex; align-items: center; gap: 12px; }
+    .login-brand img { width: 42px; height: 42px; border-radius: 12px; }
+    .login-brand h1 { margin: 0; font-family: var(--font-display); font-size: 22px; letter-spacing: -0.02em; }
+    .login-brand p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: var(--ink); color: var(--bg);
+      padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 500;
+      box-shadow: var(--shadow-lg); z-index: 60;
+    }
+
+    /* Slide-over Channel Configuration Drawer */
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(20, 24, 31, 0.42);
+      z-index: 40; display: flex; justify-content: flex-end;
+    }
+    .drawer {
+      width: min(470px, 95vw); height: 100dvh; background: var(--surface);
+      border-left: 1px solid var(--border); box-shadow: var(--shadow-lg);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .drawer-head {
+      padding: 18px 22px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .drawer-head-title { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-size: 18px; font-weight: 700; }
+    .drawer-body { flex: 1; overflow-y: auto; padding: 20px 22px; display: flex; flex-direction: column; gap: 16px; }
+    .drawer-foot {
+      padding: 14px 22px; border-top: 1px solid var(--border); background: var(--surface-alt);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .setup-steps {
+      margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px;
+      font-size: 12.5px; color: var(--ink-secondary); line-height: 1.5;
+    }
+    .copy-box {
+      display: flex; align-items: center; gap: 6px;
+      background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: 10px; padding: 6px 8px;
+    }
+    .copy-box code {
+      flex: 1; font-size: 11.5px; color: var(--primary-ink);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <!-- Slim SaaS Left Icon Rail -->
+  <nav class="rail" aria-label="Main navigation">
+    <div class="rail-brand" title="Unison — Every channel, one voice" id="brandHomeBtn">
+      <img src="/static/assets/unison-logo.svg" alt="Unison" />
+    </div>
+    <button class="rail-btn active" data-view="inbox" title="Inbox" aria-label="Inbox">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+      <span id="railUnreadBadge" class="rail-badge hidden">0</span>
+    </button>
+    <button class="rail-btn" data-view="contacts" title="Contacts" aria-label="Contacts">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    </button>
+    <button class="rail-btn" data-view="calls" title="Voice & Calls" aria-label="Calls">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+    </button>
+    <button class="rail-btn" data-view="channels" title="Channels" aria-label="Channels">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+    </button>
+    <button class="rail-btn" data-view="team" title="Team & Macros" aria-label="Team">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+    </button>
+    <button class="rail-btn" data-view="devtools" title="Developer Tools" aria-label="Dev Tools">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+    </button>
+
+    <div class="rail-spacer"></div>
+    <div id="wsLiveDot" class="rail-live-dot" title="WebSocket status: Offline"></div>
+    <button id="themeToggleBtn" class="rail-btn" title="Toggle light/dark theme" aria-label="Toggle theme">
+      <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+    <button id="logoutBtn" class="rail-btn hidden" title="Sign out" aria-label="Sign out">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+    </button>
+    <div id="railUserAvatar" class="rail-avatar hidden">?</div>
+  </nav>
+
+  <div class="workspace">
+    <!-- VIEW 1: INBOX -->
+    <main id="view-inbox" class="inbox-view">
+      <!-- Column 1: Conversations -->
+      <section class="col">
+        <div class="col-header">
+          <span class="col-title">Inbox</span>
+          <span id="convCount" class="badge">0</span>
+        </div>
+        <div class="list-tools">
+          <div class="search-wrap">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="searchInput" class="input" placeholder="Search conversations..." />
+            <span class="kbd">⌘K</span>
+          </div>
+          <div id="statusPills" class="seg-pills">
+            <button type="button" class="seg-pill active" data-st="">All</button>
+            <button type="button" class="seg-pill" data-st="open">Open</button>
+            <button type="button" class="seg-pill" data-st="pending">Pending</button>
+            <button type="button" class="seg-pill" data-st="closed">Closed</button>
+          </div>
+          <div id="channelStrip" class="ch-strip"></div>
+        </div>
+        <div id="convList" class="conv-list"></div>
+      </section>
+
+      <!-- Column 2: Active Thread -->
+      <section class="col thread-col">
+        <div class="col-header">
+          <div id="threadHeadLeft" class="thread-head-left">
+            <span class="muted">No conversation selected</span>
+          </div>
+          <div id="threadControls" class="thread-actions hidden">
+            <select id="statusSelect" title="Status">
+              <option value="open">Open</option>
+              <option value="pending">Pending</option>
+              <option value="closed">Closed</option>
+            </select>
+            <select id="assignSelect" title="Assignee"><option value="">Unassigned</option></select>
+          </div>
+        </div>
+        <div id="presenceBanner" class="banner presence hidden"></div>
+        <div id="windowBanner" class="banner window hidden">
+          <span>24-hour reply window expired for this channel. Choose an approved template or switch to Internal Note.</span>
+        </div>
+        <div id="messages" class="messages">
+          <div class="empty-state">
+            <img src="/static/assets/unison-logo.svg" alt="Unison" />
+            <h3>Every channel, one voice.</h3>
+            <p>Select a conversation from the left, or try simulating an inbound message from Developer Tools.</p>
+          </div>
+        </div>
+        <div id="composerShell" class="composer-shell hidden">
+          <div id="slashMenu" class="slash-menu hidden"></div>
+          <form id="composerForm" class="composer-card">
+            <div class="composer-modes">
+              <div class="mode-tabs">
+                <button type="button" class="mode-tab active" data-mode="reply">Reply</button>
+                <button type="button" class="mode-tab" data-mode="note">🔒 Internal note</button>
+              </div>
+              <select id="templateSelect" class="input hidden" style="padding:3px 8px;font-size:12px;">
+                <option value="">Free-form reply</option>
+                <option value="order_followup">Template: order_followup</option>
+                <option value="appointment_reminder">Template: appointment_reminder</option>
+                <option value="support_reengage">Template: support_reengage</option>
+              </select>
+            </div>
+            <div id="pendingAttachments" class="pending-atts hidden"></div>
+            <textarea id="replyInput" class="composer-textarea" placeholder="Reply to customer... (type / for canned replies)"></textarea>
+            <div class="composer-footer">
+              <div class="composer-tools">
+                <label class="btn ghost sm" title="Attach file" style="cursor:pointer;">
+                  📎 Attach
+                  <input id="fileInput" type="file" style="display:none;" />
+                </label>
+                <button id="slashHintBtn" type="button" class="btn ghost sm" title="Canned replies">/ Macros</button>
+              </div>
+              <button id="sendBtn" type="submit" class="btn sm">Send reply</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Column 3: Customer Context -->
+      <aside class="col">
+        <div class="col-header"><span class="col-title">Details</span></div>
+        <div class="context-body">
+          <div id="activeContactCard" class="card muted">Select a conversation to view customer profile, linked channel identities, and merge options.</div>
+          <div id="mergeCard" class="card hidden">
+            <span class="card-title">Merge duplicate contact</span>
+            <select id="mergeSourceSelect" class="input"><option value="">Choose contact to merge...</option></select>
+            <button id="mergeBtn" type="button" class="btn secondary sm">Merge into this profile</button>
+            <span id="mergeResult" class="muted"></span>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- VIEW 2: CONTACTS -->
+    <section id="view-contacts" class="section-view hidden">
+      <div class="section-head">
+        <div><h1>Contacts</h1><p>Unified customer profiles spanning every connected channel identity.</p></div>
+      </div>
+      <div id="contactsGrid" class="grid-3"></div>
+    </section>
+
+    <!-- VIEW 3: CALLS -->
+    <section id="view-calls" class="section-view hidden">
+      <div class="section-head">
+        <div><h1>Voice & Calls</h1><p>WebRTC softphone readiness and call history synced to customer timelines.</p></div>
+        <span id="voiceModeBadge" class="badge sandbox">Checking...</span>
+      </div>
+      <div class="grid-2">
+        <form id="callForm" class="card">
+          <span class="card-title">Log / Simulate Call Event</span>
+          <label class="field">Direction
+            <select id="callDir" class="input"><option value="inbound">Inbound</option><option value="outbound">Outbound</option></select>
+          </label>
+          <label class="field">Customer phone number
+            <input id="callNumber" class="input" value="+15550009999" required />
+          </label>
+          <div class="row">
+            <label class="field" style="flex:1;">Status
+              <select id="callStatus" class="input"><option value="completed">Completed</option><option value="missed">Missed</option><option value="ringing">Ringing</option></select>
+            </label>
+            <label class="field" style="flex:1;">Duration (sec)
+              <input id="callDuration" class="input" type="number" value="95" min="0" />
+            </label>
+          </div>
+          <label class="field">Transcript (optional)
+            <textarea id="callTranscript" class="input" rows="2" placeholder="Customer confirmed order delivery date."></textarea>
+          </label>
+          <button type="submit" class="btn">Record call log</button>
+        </form>
+        <div id="callList" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: CHANNELS -->
+    <section id="view-channels" class="section-view hidden">
+      <div class="section-head">
+        <div><h1>Channels</h1><p>Connect and monitor all 7 customer communication channels from one place.</p></div>
+        <a class="btn secondary sm" href="/widget-demo" target="_blank" style="text-decoration:none;">Open Chat Widget Demo ↗</a>
+      </div>
+      <div id="channelsGrid" class="grid-3"></div>
+    </section>
+
+    <!-- VIEW 5: TEAM & MACROS -->
+    <section id="view-team" class="section-view hidden">
+      <div class="section-head">
+        <div><h1>Team & Canned Replies</h1><p>Manage workspace agents, roles, and reusable <code>/</code> quick-reply macros.</p></div>
+      </div>
+      <div class="grid-2">
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <form id="inviteForm" class="card">
+            <span class="card-title">Add team member</span>
+            <input id="agentNameInput" class="input" placeholder="Full name" required />
+            <input id="agentEmailInput" class="input" type="email" placeholder="agent@company.com" required />
+            <div class="row">
+              <input id="agentPassInput" class="input" type="password" placeholder="Password (8+ chars)" minlength="8" style="flex:1;" required />
+              <select id="agentRoleSelect" class="input"><option value="agent">Agent</option><option value="admin">Admin</option></select>
+            </div>
+            <button type="submit" class="btn">Add agent</button>
+            <span id="inviteResult" class="muted"></span>
+          </form>
+          <div id="teamList" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <form id="cannedForm" class="card">
+            <span class="card-title">Create canned reply</span>
+            <div class="row">
+              <input id="cannedCodeInput" class="input" placeholder="shortcode (e.g. refund)" style="flex:1;" required />
+              <input id="cannedTitleInput" class="input" placeholder="Title" style="flex:1;" required />
+            </div>
+            <textarea id="cannedBodyInput" class="input" rows="2" placeholder="Message template..." required></textarea>
+            <button type="submit" class="btn">Save macro</button>
+          </form>
+          <div id="cannedList" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 6: DEV TOOLS -->
+    <section id="view-devtools" class="section-view hidden">
+      <div class="section-head">
+        <div><h1>Developer Tools</h1><p>Simulate inbound channel events, inspect webhook logs, and explore the API.</p></div>
+        <a class="btn secondary sm" href="/docs" target="_blank" style="text-decoration:none;">OpenAPI Docs ↗</a>
+      </div>
+      <div class="grid-2">
+        <form id="simForm" class="card">
+          <span class="card-title">Inbound Event Simulator</span>
+          <label class="field">Channel
+            <select id="simChannel" class="input">
+              <option value="whatsapp">WhatsApp</option>
+              <option value="instagram">Instagram DMs</option>
+              <option value="messenger">Messenger</option>
+              <option value="email">Email</option>
+              <option value="webchat">Website Chat</option>
+              <option value="tiktok">TikTok DM (Official/BSP)</option>
+              <option value="tiktok_comment">TikTok Video Comment</option>
+            </select>
+          </label>
+          <div class="row">
+            <label class="field" style="flex:1;">Sender External ID<input id="simSenderId" class="input" value="+15550001111" required /></label>
+            <label class="field" style="flex:1;">Sender Name<input id="simSenderName" class="input" value="Alex Rivera" required /></label>
+          </div>
+          <label class="field">External Message ID (reuse to test dedupe)<input id="simExtMsgId" class="input" placeholder="auto-generated" /></label>
+          <label class="field">Message body<textarea id="simBody" class="input" rows="3" required>Is this item in stock?</textarea></label>
+          <button type="submit" class="btn">Simulate inbound message</button>
+          <span id="simResult" class="muted"></span>
+        </form>
+        <div class="card">
+          <div class="row">
+            <span class="card-title">Webhook Event Log</span>
+            <button id="refreshEventsBtn" type="button" class="btn secondary sm">Refresh</button>
+          </div>
+          <div id="webhookEventsList" style="display:flex;flex-direction:column;gap:8px;max-height:420px;overflow-y:auto;"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Login Screen -->
+  <div id="loginOverlay" class="login-overlay">
+    <form id="loginForm" class="login-card">
+      <div class="login-brand">
+        <img src="/static/assets/unison-logo.svg" alt="Unison" />
+        <div>
+          <h1>Unison</h1>
+          <p>Every channel, one voice.</p>
+        </div>
+      </div>
+      <label class="field">Email
+        <input id="loginEmail" class="input" type="email" value="admin@socify.local" required />
+      </label>
+      <label class="field">Password
+        <input id="loginPassword" class="input" type="password" value="changeme123" required />
+      </label>
+      <button type="submit" class="btn" style="width:100%;padding:10px;">Sign in to workspace</button>
+      <div id="loginError" style="color:var(--danger);font-size:12px;"></div>
+    </form>
+  </div>
+
+  <div id="channelDrawerBackdrop" class="drawer-backdrop hidden" role="dialog" aria-modal="true" aria-label="Configure Channel">
+    <div class="drawer">
+      <div class="drawer-head">
+        <div id="drawerTitle" class="drawer-head-title">Configure Channel</div>
+        <button id="drawerCloseBtn" type="button" class="btn ghost sm" aria-label="Close">✕</button>
+      </div>
+      <form id="drawerForm" class="drawer-body">
+        <div id="drawerMeta"></div>
+        <div id="drawerFields" style="display:flex;flex-direction:column;gap:12px;"></div>
+        <div id="drawerTestResult" class="muted"></div>
+      </form>
+      <div class="drawer-foot">
+        <button id="drawerTestBtn" type="button" class="btn secondary sm">Test connection</button>
+        <div style="display:flex;gap:8px;">
+          <button id="drawerCancelBtn" type="button" class="btn ghost sm">Cancel</button>
+          <button id="drawerSaveBtn" type="submit" form="drawerForm" class="btn sm">Save configuration</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const CHANNEL_META = {
+      whatsapp: { label: "WhatsApp", color: "#16A34A", svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>` },
+      instagram: { label: "Instagram", color: "#C026D3", svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>` },
+      messenger: { label: "Messenger", color: "#2563EB", svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 21 1.9-5.7A8.5 8.5 0 1 1 8.7 20.1L3 21z"/><path d="m8 13 3-3 2 2 3-3"/></svg>` },
+      email: { label: "Email", color: "#4F46E5", svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>` },
+      webchat: { label: "WebChat", color: "#0D9488", svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>` },
+      voice: { label: "Voice", color: "#0284C7", svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>` },
+      tiktok: { label: "TikTok", color: "#14181F", svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>` },
+      tiktok_comment: { label: "TikTok", color: "#14181F", svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>` },
+    };
+    const AVATAR_PALETTES = [
+      ["#E0E7FF", "#3730A3"], ["#DCFCE7", "#166534"], ["#FCE7F3", "#9D174D"],
+      ["#FEF3C7", "#92400E"], ["#CFFAFE", "#155E75"], ["#F3E8FF", "#6B21A8"],
+    ];
+    const FILTERS = ["all", "whatsapp", "instagram", "messenger", "email", "webchat", "voice", "tiktok"];
+
+    const state = {
+      token: localStorage.getItem("unison_token") || localStorage.getItem("socify_token") || "",
+      theme: localStorage.getItem("unison_theme") || "light",
+      view: "inbox",
+      user: null,
+      users: [],
+      contacts: [],
+      cannedReplies: [],
+      conversations: [],
+      channelFilter: "all",
+      statusFilter: "",
+      selectedId: null,
+      messages: [],
+      composerMode: "reply",
+      pendingAttachments: [],
+      ws: null,
+      searchTimer: null,
+      presenceTimer: null,
+    };
+    const $ = (id) => document.getElementById(id);
+
+    function applyTheme(t) {
+      state.theme = t;
+      document.documentElement.dataset.theme = t;
+      localStorage.setItem("unison_theme", t);
+      $("themeIcon").innerHTML = t === "dark"
+        ? `<circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72 1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>`
+        : `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>`;
+    }
+
+    function toast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add("hidden"), 2600);
+    }
+
+    async function api(path, opts = {}) {
+      const headers = { "Content-Type": "application/json", ...(opts.headers || {}) };
+      if (state.token) headers["Authorization"] = `Bearer ${state.token}`;
+      const res = await fetch(path, { ...opts, headers });
+      if (!res.ok) throw new Error((await res.text()) || `HTTP ${res.status}`);
+      return res.json();
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[m]);
+    }
+    function initials(name) {
+      return (name || "?").trim().split(/\s+/).slice(0, 2).map((p) => p[0]?.toUpperCase() || "").join("") || "?";
+    }
+    function avatarStyle(seed) {
+      let h = 0; for (const ch of (seed || "")) h = (h * 31 + ch.charCodeAt(0)) | 0;
+      const [bg, fg] = AVATAR_PALETTES[Math.abs(h) % AVATAR_PALETTES.length];
+      return `background:${bg};color:${fg};`;
+    }
+    function relTime(iso) {
+      if (!iso) return "";
+      const sec = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+      if (sec < 60) return "now";
+      if (sec < 3600) return `${Math.floor(sec / 60)}m`;
+      if (sec < 86400) return `${Math.floor(sec / 3600)}h`;
+      return `${Math.floor(sec / 86400)}d`;
+    }
+    function chIcon(ch) {
+      const m = CHANNEL_META[ch] || CHANNEL_META.webchat;
+      const color = ch.startsWith("tiktok") && state.theme === "dark" ? "#F2F4F8" : m.color;
+      return `<span class="ch-ico" style="color:${color};">${m.svg}</span>`;
+    }
+    function statusMark(status) {
+      if (status === "queued") return `<span>◷</span>`;
+      if (status === "sent") return `<span>✓</span>`;
+      if (status === "delivered") return `<span>✓✓</span>`;
+      if (status === "read") return `<span class="status-read">✓✓</span>`;
+      if (status === "failed") return `<span class="status-failed">! Failed</span>`;
+      return "";
+    }
+
+    function switchView(view) {
+      state.view = view;
+      document.querySelectorAll(".rail-btn[data-view]").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
+      ["inbox", "contacts", "calls", "channels", "team", "devtools"].forEach((v) => $(`view-${v}`).classList.toggle("hidden", v !== view));
+      if (view === "contacts") renderContactsView();
+      if (view === "calls") loadVoiceView();
+      if (view === "channels") loadChannelsView();
+      if (view === "team") renderTeamView();
+      if (view === "devtools") loadWebhookEvents();
+    }
+
+    function renderChannelStrip() {
+      $("channelStrip").innerHTML = FILTERS.map((f) => {
+        const icon = f === "all" ? "" : chIcon(f);
+        const label = f === "all" ? "All" : (CHANNEL_META[f]?.label || f);
+        return `<button type="button" class="ch-chip ${state.channelFilter === f ? "active" : ""}" data-ch="${f}">${icon}${label}</button>`;
+      }).join("");
+      $("channelStrip").querySelectorAll(".ch-chip").forEach((b) => {
+        b.addEventListener("click", () => { state.channelFilter = b.dataset.ch; renderChannelStrip(); loadConversations(); });
+      });
+    }
+
+    async function loadConversations() {
+      const p = new URLSearchParams();
+      const q = $("searchInput").value.trim();
+      if (q) p.set("q", q);
+      if (state.statusFilter) p.set("status", state.statusFilter);
+      if (state.channelFilter !== "all" && state.channelFilter !== "tiktok") p.set("channel", state.channelFilter);
+      let convs = await api(`/api/conversations${p.toString() ? "?" + p : ""}`);
+      if (state.channelFilter === "tiktok") convs = convs.filter((c) => c.channel.startsWith("tiktok"));
+      state.conversations = convs;
+      renderConversations();
+    }
+
+    function renderConversations() {
+      $("convCount").textContent = state.conversations.length;
+      const totalUnread = state.conversations.reduce((sum, c) => sum + (c.unread_count || 0), 0);
+      const badge = $("railUnreadBadge");
+      badge.textContent = totalUnread > 99 ? "99+" : String(totalUnread);
+      badge.classList.toggle("hidden", totalUnread === 0);
+
+      const list = $("convList");
+      if (!state.conversations.length) {
+        list.innerHTML = `<div style="padding:28px 16px;text-align:center;" class="muted">No conversations found.</div>`;
+        return;
+      }
+      list.innerHTML = state.conversations.map((c) =>
+        `<button type="button" class="conv-item ${c.id === state.selectedId ? "active" : ""}" data-id="${c.id}">` +
+        `<div class="avatar-wrap"><div class="avatar" style="${avatarStyle(c.contact_name)}">${escapeHtml(initials(c.contact_name))}</div><span class="ch-dot">${chIcon(c.channel)}</span></div>` +
+        `<div class="conv-body">` +
+        `<div class="conv-top"><span class="conv-name">${escapeHtml(c.contact_name)}</span><span class="conv-time">${relTime(c.last_message_at)}</span></div>` +
+        `<div class="conv-prev"><span class="conv-snippet">${escapeHtml(c.last_message_preview || "No messages yet")}</span>${c.unread_count > 0 ? `<span class="unread-dot">${c.unread_count}</span>` : ""}</div>` +
+        `</div></button>`
+      ).join("");
+      list.querySelectorAll(".conv-item").forEach((el) => el.addEventListener("click", () => selectConversation(el.dataset.id)));
+    }
+
+    function renderAttachments(atts) {
+      if (!atts || !atts.length) return "";
+      return atts.map((a) => {
+        if (a.url && (a.mime_type || "").startsWith("image/")) {
+          return `<a href="${escapeHtml(a.url)}" target="_blank"><img class="att-img" src="${escapeHtml(a.url)}" alt="${escapeHtml(a.filename || "image")}" /></a>`;
+        }
+        return a.url ? `<a class="att-link" href="${escapeHtml(a.url)}" target="_blank">📎 ${escapeHtml(a.filename || "attachment")}</a>` : "";
+      }).join("");
+    }
+
+    function renderMessages() {
+      const conv = state.conversations.find((c) => c.id === state.selectedId);
+      $("threadControls").classList.toggle("hidden", !conv);
+      $("composerShell").classList.toggle("hidden", !conv);
+      $("templateSelect").classList.toggle("hidden", !(conv && conv.channel === "whatsapp"));
+      $("windowBanner").classList.toggle("hidden", !(conv && !conv.window_open));
+
+      if (!conv) {
+        $("threadHeadLeft").innerHTML = `<span class="muted">No conversation selected</span>`;
+        $("messages").innerHTML = `<div class="empty-state"><img src="/static/assets/unison-logo.svg" alt="Unison" /><h3>Every channel, one voice.</h3><p>Select a conversation from the left, or try simulating an inbound message from Developer Tools.</p></div>`;
+        renderActiveContact();
+        return;
+      }
+
+      $("threadHeadLeft").innerHTML =
+        `<div class="avatar" style="${avatarStyle(conv.contact_name)}">${escapeHtml(initials(conv.contact_name))}</div>` +
+        `<div class="thread-head-meta"><strong>${escapeHtml(conv.contact_name)}</strong><span>${chIcon(conv.channel)} ${escapeHtml(CHANNEL_META[conv.channel]?.label || conv.channel)}</span></div>`;
+      $("statusSelect").value = conv.status;
+      $("assignSelect").value = conv.assigned_agent_id || "";
+
+      const box = $("messages");
+      box.innerHTML = state.messages.map((m) => {
+        const cls = m.message_type === "call_event" ? "call_event" : (m.is_internal_note ? "note" : m.direction);
+        const time = new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        if (m.message_type === "call_event") {
+          return `<div class="msg-row call_event"><div class="bubble">${chIcon("voice")} ${escapeHtml(m.body)} · <span class="muted">${time}</span></div></div>`;
+        }
+        const meta = m.is_internal_note ? `🔒 Internal note · ${time}` : `${time} ${m.direction === "outbound" ? statusMark(m.status) : ""}`;
+        return `<div class="msg-row ${cls}"><div class="bubble">${escapeHtml(m.body)}${renderAttachments(m.attachments)}</div><div class="msg-meta">${meta}</div></div>`;
+      }).join("");
+      box.scrollTop = box.scrollHeight;
+      renderActiveContact();
+    }
+
+    function renderActiveContact() {
+      const conv = state.conversations.find((c) => c.id === state.selectedId);
+      const card = $("activeContactCard");
+      const mergeCard = $("mergeCard");
+      if (!conv) {
+        card.innerHTML = `<span class="muted">Select a conversation to view customer profile, linked channel identities, and merge options.</span>`;
+        mergeCard.classList.add("hidden");
+        return;
+      }
+      const contact = state.contacts.find((c) => c.id === conv.contact_id);
+      if (!contact) { card.textContent = conv.contact_name; return; }
+      const idents = (contact.identities || []).map((i) =>
+        `<div class="kv"><span style="display:inline-flex;align-items:center;gap:6px;">${chIcon(i.channel)} ${escapeHtml(CHANNEL_META[i.channel]?.label || i.channel)}</span><span class="muted">${escapeHtml(i.external_id)}</span></div>`
+      ).join("");
+      card.innerHTML =
+        `<div style="display:flex;align-items:center;gap:10px;">` +
+        `<div class="avatar" style="${avatarStyle(contact.display_name)};width:44px;height:44px;font-size:15px;">${escapeHtml(initials(contact.display_name))}</div>` +
+        `<div><strong style="font-family:var(--font-display);font-size:15px;">${escapeHtml(contact.display_name)}</strong><div class="muted">${contact.conversation_count} linked thread(s)</div></div></div>` +
+        `<div class="kv"><span class="k">Email</span><span>${escapeHtml(contact.primary_email || "—")}</span></div>` +
+        `<div class="kv"><span class="k">Phone</span><span>${escapeHtml(contact.primary_phone || "—")}</span></div>` +
+        `<div style="border-top:1px solid var(--border);padding-top:8px;display:flex;flex-direction:column;gap:6px;"><span class="card-title">Identities</span>${idents}</div>`;
+
+      const others = state.contacts.filter((c) => c.id !== contact.id);
+      mergeCard.classList.toggle("hidden", others.length === 0);
+      $("mergeSourceSelect").innerHTML = `<option value="">Choose contact to merge...</option>` +
+        others.map((c) => `<option value="${c.id}">${escapeHtml(c.display_name)} (${c.conversation_count})</option>`).join("");
+    }
+
+    function renderContactsView() {
+      $("contactsGrid").innerHTML = state.contacts.length ? state.contacts.map((c) =>
+        `<div class="card"><div style="display:flex;align-items:center;gap:10px;">` +
+        `<div class="avatar" style="${avatarStyle(c.display_name)}">${escapeHtml(initials(c.display_name))}</div>` +
+        `<div><strong>${escapeHtml(c.display_name)}</strong><div class="muted">${c.conversation_count} thread(s)</div></div></div>` +
+        `<div class="muted">${escapeHtml(c.primary_email || "No email")} · ${escapeHtml(c.primary_phone || "No phone")}</div>` +
+        `<div style="display:flex;gap:6px;flex-wrap:wrap;">${(c.identities || []).map((i) => `<span class="badge">${chIcon(i.channel)} ${escapeHtml(i.channel)}</span>`).join("")}</div></div>`
+      ).join("") : `<div class="muted">No contacts yet.</div>`;
+    }
+
+    async function loadVoiceView() {
+      const [vs, calls] = await Promise.all([api("/api/voice/status"), api("/api/voice/calls")]);
+      $("voiceModeBadge").textContent = vs.mode === "live" ? "Live Twilio" : "Sandbox Ready";
+      $("voiceModeBadge").className = `badge ${vs.mode === "live" ? "live" : "sandbox"}`;
+      $("callList").innerHTML = calls.length ? calls.map((c) =>
+        `<div class="card"><div class="row"><span style="display:inline-flex;align-items:center;gap:6px;font-weight:600;">${chIcon("voice")} ${escapeHtml(c.direction)} · ${escapeHtml(c.status)}</span><span class="muted">${c.duration_seconds}s</span></div>` +
+        `<div class="muted">${escapeHtml(c.from_number)} → ${escapeHtml(c.to_number)}</div>${c.transcript ? `<div style="font-size:13px;">${escapeHtml(c.transcript)}</div>` : ""}</div>`
+      ).join("") : `<div class="card muted">No calls recorded yet.</div>`;
+    }
+
+    let activeDrawerChannel = null;
+
+    async function loadChannelsView() {
+      const channels = await api("/api/channels/config").catch(() => api("/api/channels/status"));
+      $("channelsGrid").innerHTML = channels.map((ch) =>
+        `<div class="card">` +
+        `<div class="row"><span style="display:inline-flex;align-items:center;gap:8px;font-family:var(--font-display);font-weight:700;">${chIcon(ch.channel)} ${escapeHtml(ch.label)}</span>` +
+        `<span class="badge ${escapeHtml(ch.status)}">${escapeHtml(ch.status.replace("_", " "))}</span></div>` +
+        `<div class="muted">${ch.webhook_url ? `Webhook: <code>/webhooks/${escapeHtml(ch.channel)}</code>` : escapeHtml(ch.detail || "Embeddable JS widget active")}</div>` +
+        `<div class="row" style="margin-top:4px;"><span class="muted">${ch.saved_secrets?.length ? `${ch.saved_secrets.length} secret(s) encrypted` : (ch.status === "live" ? "Ready" : "Needs credentials")}</span>` +
+        `<button type="button" class="btn secondary sm cfg-ch-btn" data-ch="${escapeHtml(ch.channel)}">Configure</button></div></div>`
+      ).join("");
+      $("channelsGrid").querySelectorAll(".cfg-ch-btn").forEach((b) => {
+        b.addEventListener("click", () => openChannelDrawer(b.dataset.ch));
+      });
+    }
+
+    async function openChannelDrawer(channel) {
+      let configs;
+      try {
+        configs = await api("/api/channels/config");
+      } catch (err) {
+        toast("Admin role required to configure channels");
+        return;
+      }
+      const cfg = configs.find((c) => c.channel === channel);
+      if (!cfg) return;
+      activeDrawerChannel = cfg;
+      $("drawerTitle").innerHTML = `${chIcon(cfg.channel)} <span>${escapeHtml(cfg.label)}</span> <span class="badge ${escapeHtml(cfg.status)}">${escapeHtml(cfg.status.replace("_", " "))}</span>`;
+      $("drawerTestResult").textContent = "";
+
+      const copyBlock = (label, value) =>
+        `<div class="field"><span>${label}</span><div class="copy-box"><code>${escapeHtml(value)}</code><button type="button" class="btn ghost sm copy-btn" data-copy="${escapeHtml(value)}">Copy</button></div></div>`;
+
+      let metaHtml = `<div class="card" style="background:var(--surface-alt);box-shadow:none;"><span class="card-title">Setup steps</span><ol class="setup-steps">${cfg.steps.map((s) => `<li>${escapeHtml(s)}</li>`).join("")}</ol></div>`;
+      if (cfg.webhook_url) metaHtml += copyBlock("Webhook Callback URL", cfg.webhook_url);
+      if (cfg.verify_token) metaHtml += copyBlock("Webhook Verify Token", cfg.verify_token);
+      if (cfg.embed_script) metaHtml += copyBlock("Website Embed Script", cfg.embed_script);
+      metaHtml += `<label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;cursor:pointer;"><input id="drawerActiveToggle" type="checkbox" ${cfg.is_active ? "checked" : ""} /> Channel active</label>`;
+      $("drawerMeta").innerHTML = metaHtml;
+
+      $("drawerFields").innerHTML = cfg.fields.map((f) => {
+        const hint = cfg.values[`${f.key}__hint`];
+        const val = cfg.values[f.key] || "";
+        const ph = f.type === "password" && hint ? `Saved: ${hint} (leave blank to keep)` : f.placeholder;
+        return `<label class="field">${escapeHtml(f.label)}${f.type === "password" && hint ? ` <span class="badge live" style="width:fit-content;">Encrypted & saved</span>` : ""}` +
+          `<input class="input" data-key="${escapeHtml(f.key)}" type="${f.type === "password" ? "password" : (f.type === "number" ? "number" : "text")}" value="${escapeHtml(val)}" placeholder="${escapeHtml(ph)}" autocomplete="off" /></label>`;
+      }).join("");
+
+      $("drawerMeta").querySelectorAll(".copy-btn").forEach((b) => {
+        b.addEventListener("click", async () => {
+          await navigator.clipboard.writeText(b.dataset.copy).catch(() => {});
+          toast("Copied to clipboard");
+        });
+      });
+
+      $("channelDrawerBackdrop").classList.remove("hidden");
+    }
+
+    function closeChannelDrawer() {
+      $("channelDrawerBackdrop").classList.add("hidden");
+      activeDrawerChannel = null;
+    }
+
+    $("drawerCloseBtn").addEventListener("click", closeChannelDrawer);
+    $("drawerCancelBtn").addEventListener("click", closeChannelDrawer);
+    $("channelDrawerBackdrop").addEventListener("click", (e) => {
+      if (e.target === $("channelDrawerBackdrop")) closeChannelDrawer();
+    });
+
+    $("drawerForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!activeDrawerChannel) return;
+      const credentials = {};
+      $("drawerFields").querySelectorAll("input[data-key]").forEach((inp) => {
+        credentials[inp.dataset.key] = inp.value;
+      });
+      try {
+        const res = await api(`/api/channels/${activeDrawerChannel.channel}/config`, {
+          method: "PUT",
+          body: JSON.stringify({
+            is_active: $("drawerActiveToggle").checked,
+            credentials,
+          }),
+        });
+        toast(`${activeDrawerChannel.label} saved (${res.status})`);
+        closeChannelDrawer();
+        loadChannelsView();
+      } catch (err) {
+        toast(err.message);
+      }
+    });
+
+    $("drawerTestBtn").addEventListener("click", async () => {
+      if (!activeDrawerChannel) return;
+      const res = await api(`/api/channels/${activeDrawerChannel.channel}/test`, { method: "POST" });
+      $("drawerTestResult").textContent = res.message;
+      $("drawerTestResult").style.color = res.ok ? "var(--live)" : "var(--danger)";
+    });
+
+    function renderTeamView() {
+      $("assignSelect").innerHTML = `<option value="">Unassigned</option>` +
+        state.users.filter((u) => u.is_active !== false).map((u) => `<option value="${u.id}">${escapeHtml(u.full_name)}</option>`).join("");
+      $("teamList").innerHTML = state.users.map((u) =>
+        `<div class="card"><div class="row"><div style="display:flex;align-items:center;gap:10px;"><div class="avatar" style="${avatarStyle(u.full_name)};width:34px;height:34px;">${escapeHtml(initials(u.full_name))}</div><div><strong>${escapeHtml(u.full_name)}</strong><div class="muted">${escapeHtml(u.email)}</div></div></div><span class="badge">${escapeHtml(u.role)}</span></div></div>`
+      ).join("");
+      $("cannedList").innerHTML = state.cannedReplies.map((r) =>
+        `<div class="card"><div class="row"><strong>/${escapeHtml(r.shortcode)} <span class="muted">· ${escapeHtml(r.title)}</span></strong><button type="button" class="btn danger sm del-canned" data-id="${r.id}">Delete</button></div><div class="muted">${escapeHtml(r.body)}</div></div>`
+      ).join("");
+      $("cannedList").querySelectorAll(".del-canned").forEach((b) => {
+        b.addEventListener("click", async () => { await api(`/api/canned-replies/${b.dataset.id}`, { method: "DELETE" }); await loadAllMetadata(); renderTeamView(); });
+      });
+    }
+
+    async function loadWebhookEvents() {
+      const events = await api("/api/webhook-events");
+      $("webhookEventsList").innerHTML = events.length ? events.map((e) =>
+        `<div class="card" style="padding:10px;"><div class="row"><span style="display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:12.5px;">${chIcon(e.channel)} ${escapeHtml(e.channel)}</span><span class="badge ${e.status === "processed" ? "live" : (e.status === "rejected" ? "awaiting_approval" : "sandbox")}">${escapeHtml(e.status)}</span></div>` +
+        `<div class="muted">sig: ${e.signature_valid ? "valid" : "invalid"} · attempts: ${e.attempts} · trace: ${escapeHtml(e.trace_id.slice(0, 8))}</div>` +
+        (e.error_message ? `<div style="color:var(--danger);font-size:11.5px;">${escapeHtml(e.error_message)}</div>` : "") +
+        `<button type="button" class="btn secondary sm replay-btn" data-id="${e.id}">Replay event</button></div>`
+      ).join("") : `<div class="muted">No webhook events logged yet.</div>`;
+      $("webhookEventsList").querySelectorAll(".replay-btn").forEach((b) => {
+        b.addEventListener("click", async () => { await api(`/api/webhook-events/${b.dataset.id}/replay`, { method: "POST" }); toast("Webhook replayed"); loadWebhookEvents(); });
+      });
+    }
+
+    async function loadAllMetadata() {
+      const [users, contacts, canned] = await Promise.all([api("/api/users"), api("/api/contacts"), api("/api/canned-replies")]);
+      state.users = users; state.contacts = contacts; state.cannedReplies = canned;
+      renderTeamView();
+      await loadConversations();
+      renderActiveContact();
+    }
+
+    async function selectConversation(id) {
+      state.selectedId = id;
+      $("presenceBanner").classList.add("hidden");
+      renderConversations();
+      state.messages = await api(`/api/conversations/${id}/messages`);
+      renderMessages();
+      if (state.ws && state.ws.readyState === WebSocket.OPEN) {
+        state.ws.send(JSON.stringify({ type: "presence.viewing", conversation_id: id }));
+      }
+      const conv = state.conversations.find((c) => c.id === id);
+      if (conv && conv.unread_count > 0) {
+        await api(`/api/conversations/${id}`, { method: "PATCH", body: JSON.stringify({ reset_unread: true }) });
+        conv.unread_count = 0;
+        renderConversations();
+      }
+    }
+
+    function upsertConversation(conv) {
+      const idx = state.conversations.findIndex((c) => c.id === conv.id);
+      if (idx >= 0) state.conversations[idx] = { ...state.conversations[idx], ...conv };
+      else state.conversations.unshift(conv);
+      state.conversations.sort((a, b) => new Date(b.last_message_at) - new Date(a.last_message_at));
+      renderConversations();
+    }
+
+    async function connectWebSocket() {
+      if (state.ws) state.ws.close();
+      const { ticket } = await api("/api/auth/ws-ticket", { method: "POST" });
+      const proto = location.protocol === "https:" ? "wss" : "ws";
+      const ws = new WebSocket(`${proto}://${location.host}/ws/inbox?ticket=${encodeURIComponent(ticket)}`);
+      state.ws = ws;
+      ws.onopen = () => { $("wsLiveDot").classList.add("live"); $("wsLiveDot").title = "Real-time: Live"; };
+      ws.onclose = () => { $("wsLiveDot").classList.remove("live"); $("wsLiveDot").title = "Real-time: Disconnected"; };
+      ws.onmessage = async (ev) => {
+        const data = JSON.parse(ev.data);
+        if (data.type === "message.created") {
+          if (data.conversation) upsertConversation(data.conversation);
+          if (data.message && data.message.conversation_id === state.selectedId && !state.messages.some((m) => m.id === data.message.id)) {
+            state.messages.push(data.message);
+            renderMessages();
+          }
+          state.contacts = await api("/api/contacts");
+          renderActiveContact();
+        } else if (data.type === "message.status_updated" && data.message) {
+          const idx = state.messages.findIndex((m) => m.id === data.message.id);
+          if (idx >= 0) { state.messages[idx] = data.message; renderMessages(); }
+        } else if (data.type === "conversation.updated" && data.conversation) {
+          upsertConversation(data.conversation);
+        } else if (data.type === "contact.merged") {
+          await loadAllMetadata();
+        } else if ((data.type === "presence.viewing" || data.type === "typing.started") && data.conversation_id === state.selectedId && state.user && data.user_id !== state.user.id) {
+          const agent = state.users.find((u) => u.id === data.user_id);
+          const name = agent ? agent.full_name : "Another agent";
+          const el = $("presenceBanner");
+          el.textContent = data.type === "typing.started" ? `${name} is typing a reply...` : `${name} is also viewing this thread`;
+          el.classList.remove("hidden");
+          clearTimeout(state.presenceTimer);
+          state.presenceTimer = setTimeout(() => el.classList.add("hidden"), 4500);
+        }
+      };
+    }
+
+    function updateSlashMenu(filterText) {
+      const menu = $("slashMenu");
+      if (filterText === null) { menu.classList.add("hidden"); return; }
+      const needle = filterText.toLowerCase();
+      const matches = state.cannedReplies.filter((r) => r.shortcode.includes(needle) || r.title.toLowerCase().includes(needle));
+      if (!matches.length) { menu.classList.add("hidden"); return; }
+      menu.innerHTML = matches.map((r) =>
+        `<button type="button" class="slash-item" data-id="${r.id}"><strong>/${escapeHtml(r.shortcode)} · ${escapeHtml(r.title)}</strong><span>${escapeHtml(r.body)}</span></button>`
+      ).join("");
+      menu.classList.remove("hidden");
+      menu.querySelectorAll(".slash-item").forEach((b) => {
+        b.addEventListener("click", () => {
+          const item = state.cannedReplies.find((r) => r.id === b.dataset.id);
+          if (item) $("replyInput").value = item.body;
+          menu.classList.add("hidden");
+          $("replyInput").focus();
+        });
+      });
+    }
+
+    async function bootstrapSession() {
+      applyTheme(state.theme);
+      renderChannelStrip();
+      if (!state.token) { $("loginOverlay").classList.remove("hidden"); return; }
+      try {
+        state.user = await api("/api/auth/me");
+        $("railUserAvatar").textContent = initials(state.user.full_name);
+        $("railUserAvatar").title = `${state.user.full_name} (${state.user.email})`;
+        $("railUserAvatar").classList.remove("hidden");
+        $("logoutBtn").classList.remove("hidden");
+        $("loginOverlay").classList.add("hidden");
+        await loadAllMetadata();
+        await connectWebSocket();
+      } catch {
+        state.token = "";
+        localStorage.removeItem("unison_token");
+        $("loginOverlay").classList.remove("hidden");
+      }
+    }
+
+    // Events
+    document.querySelectorAll(".rail-btn[data-view]").forEach((b) => b.addEventListener("click", () => switchView(b.dataset.view)));
+    $("brandHomeBtn").addEventListener("click", () => switchView("inbox"));
+    $("themeToggleBtn").addEventListener("click", () => applyTheme(state.theme === "dark" ? "light" : "dark"));
+
+    document.addEventListener("keydown", (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        switchView("inbox");
+        $("searchInput").focus();
+      }
+    });
+
+    $("searchInput").addEventListener("input", () => { clearTimeout(state.searchTimer); state.searchTimer = setTimeout(loadConversations, 180); });
+    document.querySelectorAll("#statusPills .seg-pill").forEach((b) => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll("#statusPills .seg-pill").forEach((x) => x.classList.remove("active"));
+        b.classList.add("active");
+        state.statusFilter = b.dataset.st;
+        loadConversations();
+      });
+    });
+
+    document.querySelectorAll(".mode-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        state.composerMode = tab.dataset.mode;
+        document.querySelectorAll(".mode-tab").forEach((t) => t.classList.toggle("active", t === tab));
+        const note = state.composerMode === "note";
+        $("composerForm").classList.toggle("note-mode", note);
+        $("replyInput").placeholder = note ? "Add an internal team note (customers never see this)..." : "Reply to customer... (type / for canned replies)";
+        $("sendBtn").textContent = note ? "Save note" : "Send reply";
+      });
+    });
+
+    $("replyInput").addEventListener("input", (e) => {
+      const val = e.target.value;
+      if (val.startsWith("/")) updateSlashMenu(val.slice(1));
+      else updateSlashMenu(null);
+    });
+    $("replyInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        $("composerForm").requestSubmit();
+      }
+    });
+    $("slashHintBtn").addEventListener("click", () => {
+      const open = !$("slashMenu").classList.contains("hidden");
+      updateSlashMenu(open ? null : "");
+    });
+
+    $("fileInput").addEventListener("change", async (e) => {
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const uploaded = await api("/api/media/upload", {
+            method: "POST",
+            body: JSON.stringify({ filename: file.name, content_type: file.type || "application/octet-stream", data_base64: reader.result }),
+          });
+          state.pendingAttachments.push(uploaded);
+          const p = $("pendingAttachments");
+          p.innerHTML = state.pendingAttachments.map((a) => `<span class="att-chip">📎 ${escapeHtml(a.filename)}</span>`).join("");
+          p.classList.remove("hidden");
+        } catch (err) { toast(err.message); }
+      };
+      reader.readAsDataURL(file);
+      e.target.value = "";
+    });
+
+    $("composerForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!state.selectedId) return;
+      const body = $("replyInput").value.trim() || (state.pendingAttachments.length ? "[attachment]" : "");
+      if (!body) return;
+      const tpl = $("templateSelect").value;
+      try {
+        await api(`/api/conversations/${state.selectedId}/messages`, {
+          method: "POST",
+          body: JSON.stringify({
+            body,
+            is_internal_note: state.composerMode === "note",
+            idempotency_key: crypto.randomUUID(),
+            attachments: state.pendingAttachments,
+            metadata: tpl ? { template_name: tpl } : {},
+          }),
+        });
+        $("replyInput").value = "";
+        $("templateSelect").value = "";
+        state.pendingAttachments = [];
+        $("pendingAttachments").classList.add("hidden");
+        updateSlashMenu(null);
+      } catch (err) { toast(err.message); }
+    });
+
+    $("statusSelect").addEventListener("change", async () => { if (state.selectedId) await api(`/api/conversations/${state.selectedId}`, { method: "PATCH", body: JSON.stringify({ status: $("statusSelect").value }) }); });
+    $("assignSelect").addEventListener("change", async () => { if (state.selectedId) await api(`/api/conversations/${state.selectedId}`, { method: "PATCH", body: JSON.stringify({ assigned_agent_id: $("assignSelect").value }) }); });
+
+    $("mergeBtn").addEventListener("click", async () => {
+      const conv = state.conversations.find((c) => c.id === state.selectedId);
+      const sourceId = $("mergeSourceSelect").value;
+      if (!conv || !sourceId) return;
+      try {
+        const res = await api("/api/contacts/merge", { method: "POST", body: JSON.stringify({ source_contact_id: sourceId, target_contact_id: conv.contact_id }) });
+        toast(`Merged ${res.moved_conversation_ids.length} thread(s)`);
+        await loadAllMetadata();
+      } catch (err) { $("mergeResult").textContent = err.message; }
+    });
+
+    $("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      $("loginError").textContent = "";
+      try {
+        const data = await api("/api/auth/login", { method: "POST", body: JSON.stringify({ email: $("loginEmail").value, password: $("loginPassword").value }) });
+        state.token = data.access_token;
+        localStorage.setItem("unison_token", state.token);
+        await bootstrapSession();
+      } catch (err) { $("loginError").textContent = err.message; }
+    });
+
+    $("logoutBtn").addEventListener("click", () => { state.token = ""; localStorage.removeItem("unison_token"); localStorage.removeItem("socify_token"); if (state.ws) state.ws.close(); location.reload(); });
+
+    $("simForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const res = await api("/api/simulator/inbound", {
+        method: "POST",
+        body: JSON.stringify({
+          channel: $("simChannel").value,
+          sender_external_id: $("simSenderId").value.trim(),
+          sender_name: $("simSenderName").value.trim(),
+          external_message_id: $("simExtMsgId").value.trim() || null,
+          body: $("simBody").value.trim(),
+        }),
+      });
+      $("simResult").textContent = res.duplicate ? "Duplicate ignored (idempotency worked)." : `Delivered message ${res.message.id.slice(0, 8)}…`;
+      toast(res.duplicate ? "Duplicate ignored" : "Message delivered to Inbox");
+      if (res.message) { await loadAllMetadata(); state.selectedId = res.message.conversation_id; }
+    });
+
+    $("inviteForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        await api("/api/users", {
+          method: "POST",
+          body: JSON.stringify({ full_name: $("agentNameInput").value.trim(), email: $("agentEmailInput").value.trim(), password: $("agentPassInput").value, role: $("agentRoleSelect").value }),
+        });
+        $("inviteForm").reset();
+        toast("Agent added");
+        await loadAllMetadata();
+      } catch (err) { $("inviteResult").textContent = err.message; }
+    });
+
+    $("cannedForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await api("/api/canned-replies", {
+        method: "POST",
+        body: JSON.stringify({ shortcode: $("cannedCodeInput").value.trim(), title: $("cannedTitleInput").value.trim(), body: $("cannedBodyInput").value.trim() }),
+      });
+      $("cannedForm").reset();
+      toast("Macro saved");
+      await loadAllMetadata();
+    });
+
+    $("callForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await api("/api/voice/calls", {
+        method: "POST",
+        body: JSON.stringify({
+          direction: $("callDir").value,
+          from_number: $("callDir").value === "inbound" ? $("callNumber").value.trim() : "+15550001000",
+          to_number: $("callDir").value === "outbound" ? $("callNumber").value.trim() : "+15550001000",
+          status: $("callStatus").value,
+          duration_seconds: Number($("callDuration").value || 0),
+          transcript: $("callTranscript").value.trim() || null,
+        }),
+      });
+      toast("Call event recorded");
+      loadVoiceView();
+    });
+
+    $("refreshEventsBtn").addEventListener("click", loadWebhookEvents);
+    bootstrapSession();
+  </script>
+</body>
+</html>

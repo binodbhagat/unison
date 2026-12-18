@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <rect width="64" height="64" rx="18" fill="#3B4FE4"/>
+  <!-- Left & right channel arcs merging in unison -->
+  <path d="M18 22C18 18.686 20.686 16 24 16H30C33.314 16 36 18.686 36 22V31C36 37.627 30.627 43 24 43H18V22Z" fill="#FFFFFF" fill-opacity="0.32"/>
+  <path d="M28 24C28 20.686 30.686 18 34 18H40C43.314 18 46 20.686 46 24V34C46 41.732 39.732 48 32 48C24.268 48 18 41.732 18 34V31C18 27.134 21.134 24 25 24H28Z" fill="#FFFFFF"/>
+  <!-- Single unified voice dot -->
+  <circle cx="32" cy="34" r="5.5" fill="#3B4FE4"/>
+</svg>

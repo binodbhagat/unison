@@ -1,0 +1,1 @@
+"""SOCIFY backend package."""

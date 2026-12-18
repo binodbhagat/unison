@@ -1,0 +1,40 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local databases & uploaded media
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+media_store/
+
+# Environment & secrets (keep .env.example committed)
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# Node / frontend builds
+node_modules/
+dist/
+build/
+
+# Logs
+*.log
+
+# OS & IDEs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Unison — Website Chat Widget Demo</title>
+  <link rel="icon" type="image/svg+xml" href="/static/assets/unison-logo.svg" />
+  <style>
+    body { margin:0; font-family:"Inter",system-ui,sans-serif; background:#FAF9F6; color:#14181F; display:grid; place-items:center; min-height:100dvh; padding:24px; }
+    .card { max-width:560px; background:#FFFFFF; border:1px solid #E6E4DD; border-radius:20px; padding:34px; box-shadow:0 12px 32px rgba(20,24,31,.07); }
+    .brand { display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+    .brand img { width:40px; height:40px; border-radius:11px; }
+    h1 { margin:0; font-size:22px; letter-spacing:-0.02em; }
+    p { color:#667085; line-height:1.6; font-size:14px; }
+    pre { background:#F3F2ED; border:1px solid #E6E4DD; border-radius:12px; padding:14px; overflow-x:auto; }
+    code { color:#3B4FE4; font-size:13px; }
+    a { color:#3B4FE4; font-weight:600; text-decoration:none; }
+    a:hover { text-decoration:underline; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="brand">
+      <img src="/static/assets/unison-logo.svg" alt="Unison" />
+      <h1>Unison Chat Widget</h1>
+    </div>
+    <p>Drop this single script tag onto any customer website to connect live web chat directly into your Unison inbox:</p>
+    <pre><code>&lt;script src="/static/widget/socify-widget.js"&gt;&lt;/script&gt;</code></pre>
+    <p>Click the indigo chat button in the bottom-right corner to send a message, then reply in real time from the <a href="/" target="_blank">Unison Workspace ↗</a>.</p>
+  </div>
+  <script src="/static/widget/socify-widget.js"></script>
+</body>
+</html>
