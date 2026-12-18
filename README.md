@@ -19,6 +19,22 @@
 
 ---
 
+## Screenshots
+
+| Inbox — Light Mode | Inbox — Dark Mode |
+| :---: | :---: |
+| ![Unison Inbox Light Mode](docs/screenshots/1-inbox-light.png) | ![Unison Inbox Dark Mode](docs/screenshots/2-inbox-dark.png) |
+
+| Channels Overview | In-Browser Channel Setup |
+| :---: | :---: |
+| ![Unison Channels Overview](docs/screenshots/3-channels.png) | ![WhatsApp Configuration Drawer](docs/screenshots/4-channel-config.png) |
+
+<p align="center">
+  <img src="docs/screenshots/5-chat-widget.png" alt="Unison Embeddable Website Chat Widget" width="85%" />
+</p>
+
+---
+
 ## Features
 
 - **7 Channels Behind One Canonical Adapter Pattern:**

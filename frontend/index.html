@@ -271,15 +271,28 @@
     .seg-pill:hover { color: var(--ink); background: var(--surface-alt); }
     .seg-pill.active { background: var(--surface-alt); color: var(--ink); font-weight: 600; }
     .ch-strip { display: flex; gap: 4px; flex-wrap: wrap; padding-bottom: 2px; }
-    .ch-ico { display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; flex-shrink: 0; }
-    .ch-ico svg { width: 14px; height: 14px; display: block; }
-    .ch-chip {
-      border: 1px solid var(--border); background: var(--surface); color: var(--muted);
-      border-radius: 999px; padding: 3px 8px; font-size: 11px; font-weight: 500;
-      display: inline-flex; align-items: center; gap: 4px; cursor: pointer; white-space: nowrap;
+    .ch-ico {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 18px; height: 18px; flex-shrink: 0; border-radius: 999px; overflow: hidden;
     }
-    .ch-chip svg { width: 12px; height: 12px; }
+    .ch-ico svg { width: 100%; height: 100%; display: block; }
+    .ch-ico-wa { background: #25D366; color: #FFFFFF; }
+    .ch-ico-ig { background: radial-gradient(circle at 30% 107%, #FDF497 0%, #FDF497 5%, #FD5949 45%, #D6249F 62%, #285AEB 92%); color: #FFFFFF; }
+    .ch-ico-fb { background: #0084FF; color: #FFFFFF; }
+    .ch-ico-em { background: #4F46E5; color: #FFFFFF; }
+    .ch-ico-wc { background: #0D9488; color: #FFFFFF; }
+    .ch-ico-vo { background: #0284C7; color: #FFFFFF; }
+    .ch-ico-tt { background: #111111; color: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.28); }
+    .ch-chip {
+      border: 1px solid var(--border); background: var(--surface); color: var(--ink-secondary);
+      border-radius: 999px; padding: 3px 9px 3px 4px; font-size: 11.5px; font-weight: 500;
+      display: inline-flex; align-items: center; gap: 5px; cursor: pointer; white-space: nowrap;
+      transition: border-color 120ms ease, background 120ms ease;
+    }
+    .ch-chip:hover { border-color: var(--border-strong); background: var(--surface-alt); }
+    .ch-chip .ch-ico { width: 16px; height: 16px; }
     .ch-chip.active { background: var(--primary-soft); border-color: var(--primary); color: var(--primary-ink); font-weight: 600; }
+    .channels-card-icon .ch-ico, .drawer-head-title .ch-ico { width: 26px; height: 26px; }
 
     .conv-list { flex: 1; overflow-y: auto; padding: 6px; display: flex; flex-direction: column; gap: 2px; }
     .conv-item {
@@ -297,12 +310,12 @@
       font-family: var(--font-display); font-weight: 700; font-size: 13px;
     }
     .ch-dot {
-      position: absolute; right: -2px; bottom: -2px;
-      width: 17px; height: 17px; border-radius: 999px;
-      background: var(--surface); border: 1.5px solid var(--surface);
-      display: grid; place-items: center; box-shadow: var(--shadow-sm);
+      position: absolute; right: -3px; bottom: -3px;
+      width: 20px; height: 20px; border-radius: 999px;
+      background: var(--surface); border: 2px solid var(--surface);
+      display: grid; place-items: center; box-shadow: 0 1px 4px rgba(0,0,0,0.25);
     }
-    .ch-dot svg { width: 11px; height: 11px; }
+    .ch-dot .ch-ico { width: 16px; height: 16px; }
     .conv-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
     .conv-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
     .conv-name { font-weight: 600; font-size: 13.5px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -816,14 +829,46 @@
 
   <script>
     const CHANNEL_META = {
-      whatsapp: { label: "WhatsApp", color: "#16A34A", svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>` },
-      instagram: { label: "Instagram", color: "#C026D3", svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>` },
-      messenger: { label: "Messenger", color: "#2563EB", svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 21 1.9-5.7A8.5 8.5 0 1 1 8.7 20.1L3 21z"/><path d="m8 13 3-3 2 2 3-3"/></svg>` },
-      email: { label: "Email", color: "#4F46E5", svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>` },
-      webchat: { label: "WebChat", color: "#0D9488", svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>` },
-      voice: { label: "Voice", color: "#0284C7", svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>` },
-      tiktok: { label: "TikTok", color: "#14181F", svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>` },
-      tiktok_comment: { label: "TikTok", color: "#14181F", svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>` },
+      whatsapp: {
+        label: "WhatsApp",
+        cls: "ch-ico-wa",
+        svg: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 4.5a7.46 7.46 0 0 0-6.37 11.33L4.6 19.5l3.78-.99a7.47 7.47 0 0 0 3.66.96h.01a7.46 7.46 0 0 0-.01-14.97zm0 13.62a6.16 6.16 0 0 1-3.14-.86l-.23-.13-2.24.59.6-2.18-.15-.23a6.16 6.16 0 1 1 5.16 2.81zm3.38-4.61c-.18-.09-1.1-.54-1.26-.6-.17-.06-.3-.09-.42.09s-.48.6-.59.73c-.11.12-.22.14-.4.05-.18-.09-.78-.29-1.49-.92-.55-.49-.92-1.1-1.03-1.28-.11-.18-.01-.28.08-.37.08-.08.18-.22.28-.32.09-.11.12-.18.18-.31.06-.12.03-.23-.02-.32-.04-.09-.42-1.01-.57-1.38-.15-.36-.3-.31-.42-.32h-.35c-.12 0-.32.05-.49.23-.17.18-.65.63-.65 1.54s.66 1.8.75 1.92c.09.12 1.31 2 3.18 2.81.44.19.79.31 1.06.39.45.14.86.12 1.18.07.36-.05 1.1-.45 1.25-.88.16-.43.16-.8.11-.88-.05-.08-.17-.12-.35-.21z"/></svg>`
+      },
+      instagram: {
+        label: "Instagram",
+        cls: "ch-ico-ig",
+        svg: `<svg viewBox="0 0 24 24" fill="none"><rect x="5.5" y="5.5" width="13" height="13" rx="3.8" stroke="#FFFFFF" stroke-width="2"/><circle cx="12" cy="12" r="3" stroke="#FFFFFF" stroke-width="2"/><circle cx="15.8" cy="8.2" r="1.1" fill="#FFFFFF"/></svg>`
+      },
+      messenger: {
+        label: "Messenger",
+        cls: "ch-ico-fb",
+        svg: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 4.5c-4.3 0-7.7 3.16-7.7 7.06 0 2.22 1.12 4.2 2.87 5.5v2.74l2.63-1.44c.7.19 1.45.3 2.2.3 4.3 0 7.7-3.16 7.7-7.1S16.3 4.5 12 4.5zm.77 9.5-1.97-2.1-3.85 2.1 4.23-4.49 2.02 2.1 3.8-2.1-4.23 4.49z"/></svg>`
+      },
+      email: {
+        label: "Email",
+        cls: "ch-ico-em",
+        svg: `<svg viewBox="0 0 24 24" fill="none"><rect x="4.5" y="6.8" width="15" height="10.4" rx="2" stroke="#FFFFFF" stroke-width="2"/><path d="M5.2 7.8 12 12.6l6.8-4.8" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+      },
+      webchat: {
+        label: "WebChat",
+        cls: "ch-ico-wc",
+        svg: `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="6.6" stroke="#FFFFFF" stroke-width="1.9"/><path d="M5.6 12h12.8M12 5.4c1.9 1.9 2.7 4.2 2.7 6.6s-.8 4.7-2.7 6.6c-1.9-1.9-2.7-4.2-2.7-6.6s.8-4.7 2.7-6.6z" stroke="#FFFFFF" stroke-width="1.5"/></svg>`
+      },
+      voice: {
+        label: "Voice",
+        cls: "ch-ico-vo",
+        svg: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.4 14.6c-.82-.7-1.82-1.17-2.88-.45l-.6.4c-.41.27-1.17 1.5-4.12-1.45-2.95-2.95-1.72-3.71-1.45-4.12l.4-.6c.72-1.06.25-2.06-.45-2.88l-.52-.61c-.65-.76-1.67-.91-2.48-.32-.48.34-1.02.82-1.3 1.39-.71 1.47-.22 4.05 2.79 7.06 3 3 5.58 3.5 7.06 2.79.57-.28 1.05-.82 1.39-1.3.59-.81.44-1.83-.32-2.48l-.75-.66z"/></svg>`
+      },
+      tiktok: {
+        label: "TikTok",
+        cls: "ch-ico-tt",
+        svg: `<svg viewBox="0 0 24 24"><path fill="#25F4EE" transform="translate(-0.6 -0.45)" d="M13.9 5.3v7.5a2.7 2.7 0 1 1-1.95-2.58V7.82a5.05 5.05 0 1 0 4.3 4.98V9.2a6.1 6.1 0 0 0 3.35 1.04V7.86a3.7 3.7 0 0 1-3.35-2.56H13.9z"/><path fill="#FE2C55" transform="translate(0.6 0.45)" d="M13.9 5.3v7.5a2.7 2.7 0 1 1-1.95-2.58V7.82a5.05 5.05 0 1 0 4.3 4.98V9.2a6.1 6.1 0 0 0 3.35 1.04V7.86a3.7 3.7 0 0 1-3.35-2.56H13.9z"/><path fill="#FFFFFF" d="M13.9 5.3v7.5a2.7 2.7 0 1 1-1.95-2.58V7.82a5.05 5.05 0 1 0 4.3 4.98V9.2a6.1 6.1 0 0 0 3.35 1.04V7.86a3.7 3.7 0 0 1-3.35-2.56H13.9z"/></svg>`
+      },
+      tiktok_comment: {
+        label: "TikTok",
+        cls: "ch-ico-tt",
+        svg: `<svg viewBox="0 0 24 24"><path fill="#25F4EE" transform="translate(-0.6 -0.45)" d="M13.9 5.3v7.5a2.7 2.7 0 1 1-1.95-2.58V7.82a5.05 5.05 0 1 0 4.3 4.98V9.2a6.1 6.1 0 0 0 3.35 1.04V7.86a3.7 3.7 0 0 1-3.35-2.56H13.9z"/><path fill="#FE2C55" transform="translate(0.6 0.45)" d="M13.9 5.3v7.5a2.7 2.7 0 1 1-1.95-2.58V7.82a5.05 5.05 0 1 0 4.3 4.98V9.2a6.1 6.1 0 0 0 3.35 1.04V7.86a3.7 3.7 0 0 1-3.35-2.56H13.9z"/><path fill="#FFFFFF" d="M13.9 5.3v7.5a2.7 2.7 0 1 1-1.95-2.58V7.82a5.05 5.05 0 1 0 4.3 4.98V9.2a6.1 6.1 0 0 0 3.35 1.04V7.86a3.7 3.7 0 0 1-3.35-2.56H13.9z"/></svg>`
+      },
     };
     const AVATAR_PALETTES = [
       ["#E0E7FF", "#3730A3"], ["#DCFCE7", "#166534"], ["#FCE7F3", "#9D174D"],
@@ -859,6 +904,11 @@
       $("themeIcon").innerHTML = t === "dark"
         ? `<circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72 1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>`
         : `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>`;
+      if (state.user) {
+        renderChannelStrip();
+        renderConversations();
+        renderMessages();
+      }
     }
 
     function toast(msg) {
@@ -898,8 +948,7 @@
     }
     function chIcon(ch) {
       const m = CHANNEL_META[ch] || CHANNEL_META.webchat;
-      const color = ch.startsWith("tiktok") && state.theme === "dark" ? "#F2F4F8" : m.color;
-      return `<span class="ch-ico" style="color:${color};">${m.svg}</span>`;
+      return `<span class="ch-ico ${m.cls}">${m.svg}</span>`;
     }
     function statusMark(status) {
       if (status === "queued") return `<span>◷</span>`;
@@ -1065,7 +1114,7 @@
       const channels = await api("/api/channels/config").catch(() => api("/api/channels/status"));
       $("channelsGrid").innerHTML = channels.map((ch) =>
         `<div class="card">` +
-        `<div class="row"><span style="display:inline-flex;align-items:center;gap:8px;font-family:var(--font-display);font-weight:700;">${chIcon(ch.channel)} ${escapeHtml(ch.label)}</span>` +
+        `<div class="row"><span class="channels-card-icon" style="display:inline-flex;align-items:center;gap:9px;font-family:var(--font-display);font-weight:700;">${chIcon(ch.channel)} ${escapeHtml(ch.label)}</span>` +
         `<span class="badge ${escapeHtml(ch.status)}">${escapeHtml(ch.status.replace("_", " "))}</span></div>` +
         `<div class="muted">${ch.webhook_url ? `Webhook: <code>/webhooks/${escapeHtml(ch.channel)}</code>` : escapeHtml(ch.detail || "Embeddable JS widget active")}</div>` +
         `<div class="row" style="margin-top:4px;"><span class="muted">${ch.saved_secrets?.length ? `${ch.saved_secrets.length} secret(s) encrypted` : (ch.status === "live" ? "Ready" : "Needs credentials")}</span>` +
